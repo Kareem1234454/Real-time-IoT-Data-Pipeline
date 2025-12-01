@@ -8,11 +8,6 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import QueuePool
 
-# Load env variables
-from dotenv import load_dotenv
-load_dotenv(encoding='utf-8')
-
-
 def get_database_url() -> str:
     """Construct MySQL database URL from environment variables."""
     db_host = os.getenv("DB_HOST", "localhost")

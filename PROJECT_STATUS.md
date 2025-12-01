@@ -14,7 +14,7 @@
 - Alerts Found: 8 temperature/humidity violations
 - Aggregates Created: 16 hourly summaries
 - Exported to: `data/processed/cleansed.parquet` and `aggregates.parquet`
-- Database: `data/iot_data.db` (SQLite)
+- Database: MySQL Server (Schema: `iot_data`)
 
 ### 3. Dashboard
 **Status:** ⏳ Installing dependencies (streamlit, matplotlib)  
@@ -41,7 +41,7 @@
          │
          ↓ (stores in)
 ┌────────────────────┐
-│  iot_data.db       │ → SQLite database (raw_events, cleaned_events, hourly_aggregates)
+│  MySQL Server      │ → Relational database (raw_events, cleaned_events, hourly_aggregates)
 │  *.parquet files   │ → Parquet exports for dashboard
 └────────┬───────────┘
          │
@@ -88,7 +88,7 @@
 python -m generator.sensor_generator --sink file --max-events 50
 
 # Process with SQL ETL
-python -m batch.demo_sqlite
+python -m batch.batch_etl
 
 # Start dashboard
 streamlit run dashboard\app.py
@@ -96,8 +96,8 @@ streamlit run dashboard\app.py
 
 ### Query the Database
 ```bash
-# Open SQLite database
-sqlite3 data/iot_data.db
+# Connect to MySQL
+mysql -u root -p iot_data
 
 # Sample queries
 SELECT COUNT(*) FROM raw_events;
@@ -144,7 +144,7 @@ dir data\processed\
 
 ### Data Files
 - `data/raw/sensor_log.jsonl` - Raw sensor readings (39 events)
-- `data/iot_data.db` - SQLite database with 3 tables
+- `MySQL Server` - Database with 3 tables (raw_events, cleaned_events, hourly_aggregates)
 - `data/processed/cleansed.parquet` - Cleaned events (39 rows)
 - `data/processed/aggregates.parquet` - Hourly summaries (16 rows)
 
@@ -152,7 +152,7 @@ dir data\processed\
 - `.venv_sql/` - Python virtual environment with all dependencies
 - `batch/db.py` - Database connection (supports SQLite + MySQL)
 - `batch/batch_etl.py` - SQL-based ETL pipeline
-- `batch/demo_sqlite.py` - Quick demo script
+- `batch/batch_etl.py` - SQL-based ETL pipeline
 
 ---
 

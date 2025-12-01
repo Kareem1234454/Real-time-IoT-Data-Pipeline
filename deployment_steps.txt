@@ -1,0 +1,175 @@
+================================================================================
+                        IoT PROJECT DEPLOYMENT GUIDE
+================================================================================
+
+This file contains all the steps to deploy your project and keep it healthy.
+
+--------------------------------------------------------------------------------
+PART 1: CLOUD DEPLOYMENT (Azure VM)
+--------------------------------------------------------------------------------
+1. Connect to your VM:
+   ssh azureuser@<YOUR_VM_IP>
+
+2. Start the Project:
+   cd Final
+   sudo docker compose -f infra/docker-compose.yml up -d --build
+
+3. Access Dashboard:
+   http://<YOUR_VM_IP>:8501
+
+--------------------------------------------------------------------------------
+PART 2: MAINTENANCE (PREVENTING DISK FULL)
+--------------------------------------------------------------------------------
+To avoid "No space left on device" errors, follow these rules:
+
+RULE 1: Periodic Cleanup (Run this every week)
+   This deletes unused containers and images to free up space.
+   
+   Command:
+   docker system prune -f
+
+RULE 2: The "Nuclear" Cleanup (If build fails)
+   If you get "no space" errors during build, run this to wipe everything:
+   
+   Command:
+   docker system prune -a --volumes -f
+
+RULE 3: Optimize Dockerfiles
+   When installing Python packages in Dockerfiles, ALWAYS use --no-cache-dir.
+   
+   Bad:  RUN pip install -r requirements.txt
+   Good: RUN pip install --no-cache-dir -r requirements.txt
+
+   (We already fixed this in Dockerfile.dashboard, but remember it for future files).
+
+--------------------------------------------------------------------------------
+PART 3: MANAGING DATA (Resetting)
+--------------------------------------------------------------------------------
+If you want to delete all sensor data and start fresh:
+
+1. Stop the project:
+   sudo docker compose -f infra/docker-compose.yml down
+
+2. Delete data files:
+   sudo rm -rf data/processed/*
+   sudo rm -rf data/raw/*
+
+3. Restart:
+   sudo docker compose -f infra/docker-compose.yml up -d
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------
+
+
+
+
+================================================================================
+                        IoT PROJECT DEPLOYMENT GUIDE
+================================================================================
+
+This file contains all the steps to deploy your project in two ways:
+1. LOCAL (Ngrok) - Quick, free, good for demos.
+2. CLOUD (Azure) - Professional, runs 24/7.
+
+--------------------------------------------------------------------------------
+PART 1: LOCAL DEPLOYMENT (Ngrok)
+--------------------------------------------------------------------------------
+Use this if you want to show someone the project quickly without paying for a server.
+*NOTE: Your computer must stay ON for this to work.*
+
+1. Start the Project:
+   Run `fix_and_run.bat` (or `docker-compose up`).
+
+2. Run the Deployment Script:
+   Double-click `deploy.bat`.
+
+3. Share the Link:
+   The script will give you a URL like `https://xxxx.ngrok-free.app`.
+   Send this to anyone!
+
+--------------------------------------------------------------------------------
+PART 2: CLOUD DEPLOYMENT (Azure VM)
+--------------------------------------------------------------------------------
+Use this for a permanent deployment that runs 24/7.
+
+STEP 1: Create the Virtual Machine (Azure Portal)
+1. Go to https://portal.azure.com
+2. Create a "Virtual Machine" (Ubuntu Server 22.04 LTS).
+3. Size: Standard_B2s (recommended).
+4. Auth: Password (username: azureuser).
+5. Networking: Allow SSH (22) and HTTP (80).
+
+STEP 2: Open Dashboard Port
+1. Go to your VM > Networking > Add inbound port rule.
+2. Port: 8501, Protocol: TCP, Action: Allow.
+
+STEP 3: Connect & Upload Code
+1. Open VS Code on your computer.
+2. Install "Remote - SSH" extension.
+3. Connect to Host: `ssh azureuser@<YOUR_VM_IP>`
+4. Drag and drop your `Final` folder into the VS Code window.
+
+STEP 4: Install & Run
+1. Open Terminal in VS Code (connected to VM).
+2. Run these commands:
+   cd Final
+   chmod +x infra/setup_vm.sh
+   ./infra/setup_vm.sh
+
+3. Access your dashboard at: `http://<YOUR_VM_IP>:8501`
+
+--------------------------------------------------------------------------------
+PART 3: MANAGING DATA (Resetting)
+--------------------------------------------------------------------------------
+If you want to delete all data and start fresh:
+
+ON LOCAL (Windows):
+1. Stop the project (`stop_project.bat`).
+2. Delete the folders `data/processed` and `data/raw`.
+3. Start again.
+
+ON CLOUD (Azure VM):
+1. Stop the project:
+   cd Final
+   sudo docker compose -f infra/docker-compose.yml down
+
+2. Delete data files:
+   sudo rm -rf data/processed/*
+   sudo rm -rf data/raw/*
+
+3. Restart:
+   sudo docker compose -f infra/docker-compose.yml up -d
+
+
+Clean up Docker (This deletes unused images/containers):
+
+docker system prune -a -f
+
+
+
+Delete old data files:
+
+rm -rf ~/Final/data/raw/*
+rm -rf ~/Final/data/processed/*
+
+
+Check how much space you have now:
+
+
+df -h
+
+Try starting again:
+
+
+cd ~/Final
+sudo docker compose -f infra/docker-compose.yml up -d
+
+
+
+
+Now you can try starting the project again:
+
+sudo docker compose -f infra/docker-compose.yml up -d --build

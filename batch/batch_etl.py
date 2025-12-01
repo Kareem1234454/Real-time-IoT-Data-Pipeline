@@ -135,6 +135,7 @@ def aggregate_hourly() -> int:
     engine = get_engine()
 
     hour_expr = "DATE_FORMAT(timestamp, '%Y-%m-%d %H:00:00')"  # MySQL only
+    # hour_expr = "strftime(timestamp, '%Y-%m-%d %H:00:00')"      # DuckDB version
 
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM hourly_aggregates"))
